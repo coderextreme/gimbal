@@ -1,0 +1,37 @@
+Validation performed while preparing this migration package
+===========================================================
+
+Input fixture: HAnimGimbalJointController18.x3d
+
+Observed source facts:
+- One DEF'd HAnimHumanoid.
+- 146 HAnimJoint definitions (USE instances excluded).
+- 146 unique HAnimJoint@name values.
+- All 146 names satisfy the migration whitelist.
+- No duplicate DEF values in the source document.
+- No unresolved USE references within the humanoid subtree.
+- Existing legacy joint overlay pattern detected (ts_, jx_, lc_, ap_/apl_).
+- No collisions between humanoid descendant DEF values and controller-template
+  DEF values outside the template humanoid.
+
+Controller source checks:
+- One Script DEF="controller".
+- 146 legacy per-joint Script input fields are present in the original file.
+- Legacy per-joint pick functions occupy the trailing Script source block.
+- Generated JavaScript rewrite was simulated against the actual Script source:
+  names[] and parentName[] replaced, lnames[] replaced, pick_* functions
+  removed, set_pickIndex added, and initial selection changed to index zero.
+- The simulated rewritten JavaScript passed `node --check`.
+
+Stylesheet checks:
+- HAnimGimbalControllerMigration.xsl parses as well-formed XML.
+- Declares XSLT version 3.0.
+
+Not verified in this environment:
+- SaxonJ-HE 12.10 compilation and execution. Saxon 12.10 and xmlresolver were
+  not installed in the preparation environment.
+- Runtime behavior in X_ITE, Castle Model Viewer, or another X3D browser.
+- Gimbal dragging, live material updates, import/export, and dynamic line
+  updates in a viewer. The original controller code is retained and its
+  generated node arrays/ROUTEs are regenerated, but viewer testing remains
+  necessary.

@@ -1,0 +1,630 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE X3D PUBLIC "ISO//Web3D//DTD X3D 4.0//EN" "https://www.web3d.org/specifications/x3d-4.0.dtd">
+<X3D profile="Immersive" version="4.0" xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance" xsd:noNamespaceSchemaLocation="https://www.web3d.org/specifications/x3d-4.0.xsd">
+  <head>
+    <component level="2" name="HAnim"/>
+    <component level="1" name="Scripting"/>
+    <meta content="HAnimGimbalJointController.x3d" name="title"/>
+    <meta content="StandardHumanoid integrated with an interactive 3-axis Gimbal joint controller, selectable joints and segments, limit enforcement, and ECMAScript logic." name="description"/>
+  </head>
+  <Scene>
+    <WorldInfo title="Standard Humanoid with Gimbal Joint Controller"/>
+
+    <!-- Lighting and Camera Setup -->
+    <NavigationInfo type='"EXAMINE" "ANY"'/>
+    <Viewpoint description="Full Body View" position="0 1.2 3.5"/>
+    <Viewpoint description="Upper Torso &amp; Head" position="0 1.5 1.5"/>
+    <DirectionalLight direction="0.5 -1 -1" intensity="0.8"/>
+    <DirectionalLight direction="-0.5 -0.5 1" intensity="0.4"/>
+
+    <!-- Shared Appearance Assets -->
+    <Transform translation="0 0 0">
+      <Shape DEF="BoneGeometry">
+        <Appearance DEF="SegmentApp">
+          <Material DEF="BoneMat" diffuseColor="0.8 0.8 0.85" specularColor="0.2 0.2 0.2"/>
+        </Appearance>
+        <Cylinder height="0.3" radius="0.04"/>
+      </Shape>
+      <Shape DEF="JointPivotGeometry">
+        <Appearance DEF="JointPivotApp">
+          <Material DEF="JointPivotMat" diffuseColor="0.2 0.7 0.9" emissiveColor="0.05 0.15 0.25"/>
+        </Appearance>
+        <Sphere radius="0.045"/>
+      </Shape>
+    </Transform>
+
+    <!-- ========================================================= -->
+    <!--            STANDARD HUMANOID DEFINITION                   -->
+    <!-- ========================================================= -->
+    <HAnimHumanoid DEF="StandardHumanoid" name="StandardHumanoid" loa="2" version="2.0">
+      
+      <!-- SKELETAL ROOT -->
+      <HAnimJoint DEF="joint_humanoid_root" name="humanoid_root" center="0 0.95 0"
+                  limitLow="-3.14159 -3.14159 -3.14159" limitHigh="3.14159 3.14159 3.14159" limitOrientation="0 0 1 0">
+        <TouchSensor DEF="Sensor_joint_humanoid_root" description="Select humanoid_root"/>
+        <Shape USE="JointPivotGeometry"/>
+
+        <!-- ROOT SEGMENT (SACRUM) -->
+        <HAnimSegment DEF="segment_sacrum" name="sacrum">
+          <TouchSensor DEF="Sensor_segment_sacrum" description="Select sacrum segment"/>
+          <Transform translation="0 0 0">
+            <Shape>
+              <Appearance USE="SegmentApp"/>
+              <Box size="0.16 0.12 0.1"/>
+            </Shape>
+          </Transform>
+        </HAnimSegment>
+
+        <!-- SACROILIAC JOINT (PELVIS) -->
+        <HAnimJoint DEF="joint_sacroiliac" name="sacroiliac" center="0 0.91 0"
+                    limitLow="-0.08 -0.05 -0.08" limitHigh="0.08 0.05 0.08" limitOrientation="0 0 1 0">
+          <TouchSensor DEF="Sensor_joint_sacroiliac" description="Select sacroiliac"/>
+          <HAnimSegment DEF="segment_pelvis" name="pelvis">
+            <TouchSensor DEF="Sensor_segment_pelvis" description="Select pelvis segment"/>
+            <Transform translation="0 -0.05 0">
+              <Shape>
+                <Appearance USE="SegmentApp"/>
+                <Box size="0.28 0.1 0.14"/>
+              </Shape>
+            </Transform>
+          </HAnimSegment>
+
+          <!-- LEFT LEG CHAIN -->
+          <HAnimJoint DEF="joint_l_hip" name="l_hip" center="0.11 0.86 0"
+                      limitLow="-0.52 -0.70 -0.78" limitHigh="2.09 0.70 0.78" limitOrientation="0 0 1 0">
+            <TouchSensor DEF="Sensor_joint_l_hip" description="Select l_hip"/>
+            <HAnimSegment DEF="segment_l_thigh" name="l_thigh">
+              <TouchSensor DEF="Sensor_segment_l_thigh" description="Select l_thigh segment"/>
+              <Transform translation="0.11 0.68 0">
+                <Shape USE="BoneGeometry"/>
+              </Transform>
+            </HAnimSegment>
+
+            <HAnimJoint DEF="joint_l_knee" name="l_knee" center="0.11 0.50 0"
+                        limitLow="-2.62 0 0" limitHigh="0 0 0" limitOrientation="0 0 1 0">
+              <TouchSensor DEF="Sensor_joint_l_knee" description="Select l_knee"/>
+              <HAnimSegment DEF="segment_l_calf" name="l_calf">
+                <TouchSensor DEF="Sensor_segment_l_calf" description="Select l_calf segment"/>
+                <Transform translation="0.11 0.30 0">
+                  <Shape USE="BoneGeometry"/>
+                </Transform>
+              </HAnimSegment>
+
+              <HAnimJoint DEF="joint_l_ankle" name="l_ankle" center="0.11 0.10 0"
+                          limitLow="-0.87 0 -0.35" limitHigh="0.52 0 0.35" limitOrientation="0 0 1 0">
+                <TouchSensor DEF="Sensor_joint_l_ankle" description="Select l_ankle"/>
+                <HAnimSegment DEF="segment_l_hindfoot" name="l_hindfoot">
+                  <TouchSensor DEF="Sensor_segment_l_hindfoot" description="Select l_hindfoot segment"/>
+                  <Transform translation="0.11 0.05 0.06">
+                    <Shape>
+                      <Appearance USE="SegmentApp"/>
+                      <Box size="0.08 0.05 0.16"/>
+                    </Shape>
+                  </Transform>
+                </HAnimSegment>
+              </HAnimJoint>
+            </HAnimJoint>
+          </HAnimJoint>
+
+          <!-- RIGHT LEG CHAIN -->
+          <HAnimJoint DEF="joint_r_hip" name="r_hip" center="-0.11 0.86 0"
+                      limitLow="-0.52 -0.70 -0.78" limitHigh="2.09 0.70 0.78" limitOrientation="0 0 1 0">
+            <TouchSensor DEF="Sensor_joint_r_hip" description="Select r_hip"/>
+            <HAnimSegment DEF="segment_r_thigh" name="r_thigh">
+              <TouchSensor DEF="Sensor_segment_r_thigh" description="Select r_thigh segment"/>
+              <Transform translation="-0.11 0.68 0">
+                <Shape USE="BoneGeometry"/>
+              </Transform>
+            </HAnimSegment>
+
+            <HAnimJoint DEF="joint_r_knee" name="r_knee" center="-0.11 0.50 0"
+                        limitLow="-2.62 0 0" limitHigh="0 0 0" limitOrientation="0 0 1 0">
+              <TouchSensor DEF="Sensor_joint_r_knee" description="Select r_knee"/>
+              <HAnimSegment DEF="segment_r_calf" name="r_calf">
+                <TouchSensor DEF="Sensor_segment_r_calf" description="Select r_calf segment"/>
+                <Transform translation="-0.11 0.30 0">
+                  <Shape USE="BoneGeometry"/>
+                </Transform>
+              </HAnimSegment>
+
+              <HAnimJoint DEF="joint_r_ankle" name="r_ankle" center="-0.11 0.10 0"
+                          limitLow="-0.87 0 -0.35" limitHigh="0.52 0 0.35" limitOrientation="0 0 1 0">
+                <TouchSensor DEF="Sensor_joint_r_ankle" description="Select r_ankle"/>
+                <HAnimSegment DEF="segment_r_hindfoot" name="r_hindfoot">
+                  <TouchSensor DEF="Sensor_segment_r_hindfoot" description="Select r_hindfoot segment"/>
+                  <Transform translation="-0.11 0.05 0.06">
+                    <Shape>
+                      <Appearance USE="SegmentApp"/>
+                      <Box size="0.08 0.05 0.16"/>
+                    </Shape>
+                  </Transform>
+                </HAnimSegment>
+              </HAnimJoint>
+            </HAnimJoint>
+          </HAnimJoint>
+        </HAnimJoint>
+
+        <!-- SPINE & UPPER BODY CHAIN -->
+        <HAnimJoint DEF="joint_vl5" name="vl5" center="0 1.02 0"
+                    limitLow="-0.26 -0.17 -0.20" limitHigh="0.35 0.17 0.20" limitOrientation="0 0 1 0">
+          <TouchSensor DEF="Sensor_joint_vl5" description="Select vl5"/>
+          <HAnimSegment DEF="segment_l5" name="l5">
+            <TouchSensor DEF="Sensor_segment_l5" description="Select l5 segment"/>
+            <Transform translation="0 1.08 0">
+              <Shape>
+                <Appearance USE="SegmentApp"/>
+                <Cylinder height="0.12" radius="0.07"/>
+              </Shape>
+            </Transform>
+          </HAnimSegment>
+
+          <HAnimJoint DEF="joint_vt1" name="vt1" center="0 1.25 0"
+                      limitLow="-0.30 -0.35 -0.25" limitHigh="0.40 0.35 0.25" limitOrientation="0 0 1 0">
+            <TouchSensor DEF="Sensor_joint_vt1" description="Select vt1"/>
+            <HAnimSegment DEF="segment_t1" name="t1">
+              <TouchSensor DEF="Sensor_segment_t1" description="Select t1 segment"/>
+              <Transform translation="0 1.34 0">
+                <Shape>
+                  <Appearance USE="SegmentApp"/>
+                  <Box size="0.32 0.22 0.16"/>
+                </Shape>
+              </Transform>
+            </HAnimSegment>
+
+            <!-- SKULLBASE & HEAD -->
+            <HAnimJoint DEF="joint_skullbase" name="skullbase" center="0 1.55 0"
+                        limitLow="-0.70 -1.22 -0.60" limitHigh="0.70 1.22 0.60" limitOrientation="0 0 1 0">
+              <TouchSensor DEF="Sensor_joint_skullbase" description="Select skullbase"/>
+              <HAnimSegment DEF="segment_skull" name="skull">
+                <TouchSensor DEF="Sensor_segment_skull" description="Select skull segment"/>
+                <Transform translation="0 1.68 0">
+                  <Shape>
+                    <Appearance USE="SegmentApp"/>
+                    <Sphere radius="0.12"/>
+                  </Shape>
+                </Transform>
+              </HAnimSegment>
+            </HAnimJoint>
+
+            <!-- LEFT ARM CHAIN -->
+            <HAnimJoint DEF="joint_l_shoulder" name="l_shoulder" center="0.20 1.42 0"
+                        limitLow="-3.14 -1.57 -1.57" limitHigh="1.57 1.57 3.14" limitOrientation="0 0 1 0">
+              <TouchSensor DEF="Sensor_joint_l_shoulder" description="Select l_shoulder"/>
+              <HAnimSegment DEF="segment_l_upperarm" name="l_upperarm">
+                <TouchSensor DEF="Sensor_segment_l_upperarm" description="Select l_upperarm segment"/>
+                <Transform translation="0.32 1.42 0" rotation="0 0 1 1.5708">
+                  <Shape USE="BoneGeometry"/>
+                </Transform>
+              </HAnimSegment>
+
+              <HAnimJoint DEF="joint_l_elbow" name="l_elbow" center="0.45 1.42 0"
+                          limitLow="0 0 0" limitHigh="2.53 0 0" limitOrientation="0 0 1 0">
+                <TouchSensor DEF="Sensor_joint_l_elbow" description="Select l_elbow"/>
+                <HAnimSegment DEF="segment_l_forearm" name="l_forearm">
+                  <TouchSensor DEF="Sensor_segment_l_forearm" description="Select l_forearm segment"/>
+                  <Transform translation="0.57 1.42 0" rotation="0 0 1 1.5708">
+                    <Shape USE="BoneGeometry"/>
+                  </Transform>
+                </HAnimSegment>
+
+                <HAnimJoint DEF="joint_l_wrist" name="l_wrist" center="0.70 1.42 0"
+                            limitLow="-1.22 0 -0.52" limitHigh="1.22 0 0.52" limitOrientation="0 0 1 0">
+                  <TouchSensor DEF="Sensor_joint_l_wrist" description="Select l_wrist"/>
+                  <HAnimSegment DEF="segment_l_hand" name="l_hand">
+                    <TouchSensor DEF="Sensor_segment_l_hand" description="Select l_hand segment"/>
+                    <Transform translation="0.76 1.42 0">
+                      <Shape>
+                        <Appearance USE="SegmentApp"/>
+                        <Box size="0.10 0.04 0.08"/>
+                      </Shape>
+                    </Transform>
+                  </HAnimSegment>
+                </HAnimJoint>
+              </HAnimJoint>
+            </HAnimJoint>
+
+            <!-- RIGHT ARM CHAIN -->
+            <HAnimJoint DEF="joint_r_shoulder" name="r_shoulder" center="-0.20 1.42 0"
+                        limitLow="-3.14 -1.57 -1.57" limitHigh="1.57 1.57 3.14" limitOrientation="0 0 1 0">
+              <TouchSensor DEF="Sensor_joint_r_shoulder" description="Select r_shoulder"/>
+              <HAnimSegment DEF="segment_r_upperarm" name="r_upperarm">
+                <TouchSensor DEF="Sensor_segment_r_upperarm" description="Select r_upperarm segment"/>
+                <Transform translation="-0.32 1.42 0" rotation="0 0 1 1.5708">
+                  <Shape USE="BoneGeometry"/>
+                </Transform>
+              </HAnimSegment>
+
+              <HAnimJoint DEF="joint_r_elbow" name="r_elbow" center="-0.45 1.42 0"
+                          limitLow="0 0 0" limitHigh="2.53 0 0" limitOrientation="0 0 1 0">
+                <TouchSensor DEF="Sensor_joint_r_elbow" description="Select r_elbow"/>
+                <HAnimSegment DEF="segment_r_forearm" name="r_forearm">
+                  <TouchSensor DEF="Sensor_segment_r_forearm" description="Select r_forearm segment"/>
+                  <Transform translation="-0.57 1.42 0" rotation="0 0 1 1.5708">
+                    <Shape USE="BoneGeometry"/>
+                  </Transform>
+                </HAnimSegment>
+
+                <HAnimJoint DEF="joint_r_wrist" name="r_wrist" center="-0.70 1.42 0"
+                            limitLow="-1.22 0 -0.52" limitHigh="1.22 0 0.52" limitOrientation="0 0 1 0">
+                  <TouchSensor DEF="Sensor_joint_r_wrist" description="Select r_wrist"/>
+                  <HAnimSegment DEF="segment_r_hand" name="r_hand">
+                    <TouchSensor DEF="Sensor_segment_r_hand" description="Select r_hand segment"/>
+                    <Transform translation="-0.76 1.42 0">
+                      <Shape>
+                        <Appearance USE="SegmentApp"/>
+                        <Box size="0.10 0.04 0.08"/>
+                      </Shape>
+                    </Transform>
+                  </HAnimSegment>
+                </HAnimJoint>
+              </HAnimJoint>
+            </HAnimJoint>
+
+          </HAnimJoint>
+        </HAnimJoint>
+      </HAnimJoint>
+    </HAnimHumanoid>
+
+    <!-- ========================================================= -->
+    <!--            INTERACTIVE 3-AXIS GIMBAL CONTROLLER           -->
+    <!-- ========================================================= -->
+    <Transform DEF="GimbalTransform" translation="0 0.95 0">
+      
+      <!-- YAW RING (GREEN / Y-AXIS) -->
+      <Transform DEF="YawRingTransform">
+        <CylinderSensor DEF="YawSensor" description="Yaw Gimbal Control (Y-Axis)" diskAngle="0"/>
+        <Shape>
+          <Appearance>
+            <Material diffuseColor="0.1 0.9 0.1" emissiveColor="0.05 0.3 0.05"/>
+          </Appearance>
+          <Torus innerRadius="0.008" outerRadius="0.22"/>
+        </Shape>
+      </Transform>
+
+      <!-- PITCH RING (RED / X-AXIS) -->
+      <Transform DEF="PitchRingTransform" rotation="0 0 1 1.5708">
+        <CylinderSensor DEF="PitchSensor" description="Pitch Gimbal Control (X-Axis)" diskAngle="0"/>
+        <Shape>
+          <Appearance>
+            <Material diffuseColor="0.9 0.1 0.1" emissiveColor="0.3 0.05 0.05"/>
+          </Appearance>
+          <Torus innerRadius="0.008" outerRadius="0.20"/>
+        </Shape>
+      </Transform>
+
+      <!-- ROLL RING (BLUE / Z-AXIS) -->
+      <Transform DEF="RollRingTransform" rotation="1 0 0 1.5708">
+        <CylinderSensor DEF="RollSensor" description="Roll Gimbal Control (Z-Axis)" diskAngle="0"/>
+        <Shape>
+          <Appearance>
+            <Material diffuseColor="0.1 0.2 0.9" emissiveColor="0.05 0.05 0.3"/>
+          </Appearance>
+          <Torus innerRadius="0.008" outerRadius="0.18"/>
+        </Shape>
+      </Transform>
+      
+      <!-- Selection Indicator Crosshairs -->
+      <Shape>
+        <Appearance>
+          <Material diffuseColor="1 1 0" emissiveColor="0.5 0.5 0"/>
+        </Appearance>
+        <Sphere radius="0.02"/>
+      </Shape>
+    </Transform>
+
+    <!-- ========================================================= -->
+    <!--           ECMASCRIPT JOINT CONTROLLER ENGINE              -->
+    <!-- ========================================================= -->
+    <Script DEF="JointGimbalController" directOutput="true">
+      <!-- Input Event Listeners for Sensors -->
+      <field accessType="inputOnly" name="selectJointIndex" type="SFInt32"/>
+      <field accessType="inputOnly" name="set_yaw_rotation" type="SFRotation"/>
+      <field accessType="inputOnly" name="set_pitch_rotation" type="SFRotation"/>
+      <field accessType="inputOnly" name="set_roll_rotation" type="SFRotation"/>
+
+      <!-- Output Transform Updates -->
+      <field accessType="outputOnly" name="gimbal_translation_changed" type="SFVec3f"/>
+      <field accessType="outputOnly" name="gimbal_rotation_changed" type="SFRotation"/>
+      <field accessType="outputOnly" name="active_joint_rotation_changed" type="SFRotation"/>
+
+      <!-- References to StandardHumanoid Joints -->
+      <field accessType="initializeOnly" name="j_root" type="SFNode">
+        <HAnimJoint USE="joint_humanoid_root"/>
+      </field>
+      <field accessType="initializeOnly" name="j_sacroiliac" type="SFNode">
+        <HAnimJoint USE="joint_sacroiliac"/>
+      </field>
+      <field accessType="initializeOnly" name="j_l_hip" type="SFNode">
+        <HAnimJoint USE="joint_l_hip"/>
+      </field>
+      <field accessType="initializeOnly" name="j_l_knee" type="SFNode">
+        <HAnimJoint USE="joint_l_knee"/>
+      </field>
+      <field accessType="initializeOnly" name="j_l_ankle" type="SFNode">
+        <HAnimJoint USE="joint_l_ankle"/>
+      </field>
+      <field accessType="initializeOnly" name="j_r_hip" type="SFNode">
+        <HAnimJoint USE="joint_r_hip"/>
+      </field>
+      <field accessType="initializeOnly" name="j_r_knee" type="SFNode">
+        <HAnimJoint USE="joint_r_knee"/>
+      </field>
+      <field accessType="initializeOnly" name="j_r_ankle" type="SFNode">
+        <HAnimJoint USE="joint_r_ankle"/>
+      </field>
+      <field accessType="initializeOnly" name="j_vl5" type="SFNode">
+        <HAnimJoint USE="joint_vl5"/>
+      </field>
+      <field accessType="initializeOnly" name="j_vt1" type="SFNode">
+        <HAnimJoint USE="joint_vt1"/>
+      </field>
+      <field accessType="initializeOnly" name="j_skullbase" type="SFNode">
+        <HAnimJoint USE="joint_skullbase"/>
+      </field>
+      <field accessType="initializeOnly" name="j_l_shoulder" type="SFNode">
+        <HAnimJoint USE="joint_l_shoulder"/>
+      </field>
+      <field accessType="initializeOnly" name="j_l_elbow" type="SFNode">
+        <HAnimJoint USE="joint_l_elbow"/>
+      </field>
+      <field accessType="initializeOnly" name="j_l_wrist" type="SFNode">
+        <HAnimJoint USE="joint_l_wrist"/>
+      </field>
+      <field accessType="initializeOnly" name="j_r_shoulder" type="SFNode">
+        <HAnimJoint USE="joint_r_shoulder"/>
+      </field>
+      <field accessType="initializeOnly" name="j_r_elbow" type="SFNode">
+        <HAnimJoint USE="joint_r_elbow"/>
+      </field>
+      <field accessType="initializeOnly" name="j_r_wrist" type="SFNode">
+        <HAnimJoint USE="joint_r_wrist"/>
+      </field>
+
+      <![CDATA[
+      ecmascript:
+      var joints = [];
+      var activeIndex = 0;
+      var currentEuler = new SFVec3f(0, 0, 0);
+
+      function initialize() {
+        // Collect node references in indexed array
+        joints = [
+          j_root, j_sacroiliac, 
+          j_l_hip, j_l_knee, j_l_ankle,
+          j_r_hip, j_r_knee, j_r_ankle,
+          j_vl5, j_vt1, j_skullbase,
+          j_l_shoulder, j_l_elbow, j_l_wrist,
+          j_r_shoulder, j_r_elbow, j_r_wrist
+        ];
+        selectJointIndex(0);
+      }
+
+      // Handler for joint and segment selection
+      function selectJointIndex(index) {
+        if (index < 0 || index >= joints.length) return;
+        activeIndex = index;
+        var node = joints[activeIndex];
+
+        // Retrieve joint center & position gimbal
+        var pos = node.center;
+        gimbal_translation_changed = new SFVec3f(pos.x, pos.y, pos.z);
+
+        // Synchronize initial Euler angles with active joint rotation
+        var r = node.rotation;
+        currentEuler = rotationToEuler(r);
+
+        // Align gimbal gizmo orientation
+        gimbal_rotation_changed = r;
+      }
+
+      // Gimbal Yaw Listener (Y-Axis)
+      function set_yaw_rotation(rot, time) {
+        var angle = rot.angle;
+        if (rot.y < 0) angle = -angle;
+        currentEuler.y = angle;
+        applyClampedRotation();
+      }
+
+      // Gimbal Pitch Listener (X-Axis)
+      function set_pitch_rotation(rot, time) {
+        var angle = rot.angle;
+        if (rot.x < 0) angle = -angle;
+        currentEuler.x = angle;
+        applyClampedRotation();
+      }
+
+      // Gimbal Roll Listener (Z-Axis)
+      function set_roll_rotation(rot, time) {
+        var angle = rot.angle;
+        if (rot.z < 0) angle = -angle;
+        currentEuler.z = angle;
+        applyClampedRotation();
+      }
+
+      // Enforce physiological rotation limits and write to the joint
+      function applyClampedRotation() {
+        var node = joints[activeIndex];
+        var low = node.limitLow;
+        var high = node.limitHigh;
+
+        // Clamp each axis between limitLow and limitHigh
+        var clampedX = clamp(currentEuler.x, low[0], high[0]);
+        var clampedY = clamp(currentEuler.y, low[1], high[1]);
+        var clampedZ = clamp(currentEuler.z, low[2], high[2]);
+
+        // Synthesize clamped SFRotation
+        var finalRot = eulerToSFRotation(clampedX, clampedY, clampedZ);
+
+        // Update joint and gimbal visual
+        node.rotation = finalRot;
+        gimbal_rotation_changed = finalRot;
+        active_joint_rotation_changed = finalRot;
+      }
+
+      function clamp(val, minVal, maxVal) {
+        if (minVal == 0 && maxVal == 0) return 0; // Fixed DOF
+        return Math.max(minVal, Math.min(maxVal, val));
+      }
+
+      // Convert Euler angles (Pitch=X, Yaw=Y, Roll=Z) to X3D SFRotation
+      function eulerToSFRotation(ex, ey, ez) {
+        var c1 = Math.cos(ey / 2);
+        var s1 = Math.sin(ey / 2);
+        var c2 = Math.cos(ez / 2);
+        var s2 = Math.sin(ez / 2);
+        var c3 = Math.cos(ex / 2);
+        var s3 = Math.sin(ex / 2);
+
+        var qw = c1 * c2 * c3 - s1 * s2 * s3;
+        var qx = s1 * s2 * c3 + c1 * c2 * s3;
+        var qy = s1 * c2 * c3 + c1 * s2 * s3;
+        var qz = c1 * s2 * c3 - s1 * c2 * s3;
+
+        var angle = 2 * Math.acos(Math.max(-1, Math.min(1, qw)));
+        var sinHalf = Math.sqrt(1 - qw * qw);
+        if (sinHalf < 0.0001) {
+          return new SFRotation(0, 1, 0, 0);
+        }
+        return new SFRotation(qx / sinHalf, qy / sinHalf, qz / sinHalf, angle);
+      }
+
+      // Convert SFRotation to approximate Euler angles
+      function rotationToEuler(rot) {
+        var x = rot.x, y = rot.y, z = rot.z, a = rot.angle;
+        var s = Math.sin(a);
+        var c = Math.cos(a);
+        var t = 1 - c;
+
+        // Compute rotation matrix elements
+        var m00 = c + x * x * t;
+        var m10 = y * x * t + z * s;
+        var m20 = z * x * t - y * s;
+        var m21 = z * y * t + x * s;
+        var m22 = c + z * z * t;
+
+        var ey = Math.asin(clamp(-m20, -1, 1));
+        var ex = 0;
+        var ez = 0;
+
+        if (Math.abs(m20) < 0.9999) {
+          ex = Math.atan2(m21, m22);
+          ez = Math.atan2(m10, m00);
+        }
+        return new SFVec3f(ex, ey, ez);
+      }
+      ]]>
+    </Script>
+
+    <!-- Selection Dispatch Script for Joint/Segment Sensors -->
+    <Script DEF="SelectionDispatcher">
+      <field accessType="outputOnly" name="jointIndexSelected" type="SFInt32"/>
+      <field accessType="inputOnly" name="trigger0" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger1" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger2" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger3" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger4" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger5" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger6" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger7" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger8" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger9" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger10" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger11" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger12" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger13" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger14" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger15" type="SFTime"/>
+      <field accessType="inputOnly" name="trigger16" type="SFTime"/>
+      <![CDATA[
+      ecmascript:
+      function trigger0(t)  { jointIndexSelected = 0; }  // humanoid_root / sacrum
+      function trigger1(t)  { jointIndexSelected = 1; }  // sacroiliac / pelvis
+      function trigger2(t)  { jointIndexSelected = 2; }  // l_hip / l_thigh
+      function trigger3(t)  { jointIndexSelected = 3; }  // l_knee / l_calf
+      function trigger4(t)  { jointIndexSelected = 4; }  // l_ankle / l_hindfoot
+      function trigger5(t)  { jointIndexSelected = 5; }  // r_hip / r_thigh
+      function trigger6(t)  { jointIndexSelected = 6; }  // r_knee / r_calf
+      function trigger7(t)  { jointIndexSelected = 7; }  // r_ankle / r_hindfoot
+      function trigger8(t)  { jointIndexSelected = 8; }  // vl5 / l5
+      function trigger9(t)  { jointIndexSelected = 9; }  // vt1 / t1
+      function trigger10(t) { jointIndexSelected = 10; } // skullbase / skull
+      function trigger11(t) { jointIndexSelected = 11; } // l_shoulder / l_upperarm
+      function trigger12(t) { jointIndexSelected = 12; } // l_elbow / l_forearm
+      function trigger13(t) { jointIndexSelected = 13; } // l_wrist / l_hand
+      function trigger14(t) { jointIndexSelected = 14; } // r_shoulder / r_upperarm
+      function trigger15(t) { jointIndexSelected = 15; } // r_elbow / r_forearm
+      function trigger16(t) { jointIndexSelected = 16; } // r_wrist / r_hand
+      ]]>
+    </Script>
+
+    <!-- ========================================================= -->
+    <!--                       EVENT ROUTING                       -->
+    <!-- ========================================================= -->
+
+    <!-- Route Joint & Segment Clicks to Dispatcher -->
+    <!-- 0: Root / Sacrum -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_humanoid_root" toField="trigger0" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_sacrum" toField="trigger0" toNode="SelectionDispatcher"/>
+    <!-- 1: Sacroiliac / Pelvis -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_sacroiliac" toField="trigger1" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_pelvis" toField="trigger1" toNode="SelectionDispatcher"/>
+    <!-- 2: Left Hip / Thigh -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_l_hip" toField="trigger2" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_l_thigh" toField="trigger2" toNode="SelectionDispatcher"/>
+    <!-- 3: Left Knee / Calf -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_l_knee" toField="trigger3" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_l_calf" toField="trigger3" toNode="SelectionDispatcher"/>
+    <!-- 4: Left Ankle / Hindfoot -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_l_ankle" toField="trigger4" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_l_hindfoot" toField="trigger4" toNode="SelectionDispatcher"/>
+    <!-- 5: Right Hip / Thigh -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_r_hip" toField="trigger5" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_r_thigh" toField="trigger5" toNode="SelectionDispatcher"/>
+    <!-- 6: Right Knee / Calf -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_r_knee" toField="trigger6" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_r_calf" toField="trigger6" toNode="SelectionDispatcher"/>
+    <!-- 7: Right Ankle / Hindfoot -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_r_ankle" toField="trigger7" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_r_hindfoot" toField="trigger7" toNode="SelectionDispatcher"/>
+    <!-- 8: Spine Lumbar (vl5 / l5) -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_vl5" toField="trigger8" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_l5" toField="trigger8" toNode="SelectionDispatcher"/>
+    <!-- 9: Spine Thoracic (vt1 / t1) -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_vt1" toField="trigger9" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_t1" toField="trigger9" toNode="SelectionDispatcher"/>
+    <!-- 10: Head / Skull -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_skullbase" toField="trigger10" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_skull" toField="trigger10" toNode="SelectionDispatcher"/>
+    <!-- 11: Left Shoulder / Arm -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_l_shoulder" toField="trigger11" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_l_upperarm" toField="trigger11" toNode="SelectionDispatcher"/>
+    <!-- 12: Left Elbow / Forearm -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_l_elbow" toField="trigger12" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_l_forearm" toField="trigger12" toNode="SelectionDispatcher"/>
+    <!-- 13: Left Wrist / Hand -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_l_wrist" toField="trigger13" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_l_hand" toField="trigger13" toNode="SelectionDispatcher"/>
+    <!-- 14: Right Shoulder / Arm -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_r_shoulder" toField="trigger14" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_r_upperarm" toField="trigger14" toNode="SelectionDispatcher"/>
+    <!-- 15: Right Elbow / Forearm -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_r_elbow" toField="trigger15" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_r_forearm" toField="trigger15" toNode="SelectionDispatcher"/>
+    <!-- 16: Right Wrist / Hand -->
+    <ROUTE fromField="touchTime" fromNode="Sensor_joint_r_wrist" toField="trigger16" toNode="SelectionDispatcher"/>
+    <ROUTE fromField="touchTime" fromNode="Sensor_segment_r_hand" toField="trigger16" toNode="SelectionDispatcher"/>
+
+    <!-- Dispatcher to Main Controller -->
+    <ROUTE fromField="jointIndexSelected" fromNode="SelectionDispatcher" toField="selectJointIndex" toNode="JointGimbalController"/>
+
+    <!-- Controller to Gimbal Placement & Visual Feedback -->
+    <ROUTE fromField="gimbal_translation_changed" fromNode="JointGimbalController" toField="set_translation" toNode="GimbalTransform"/>
+    <ROUTE fromField="gimbal_rotation_changed" fromNode="JointGimbalController" toField="set_rotation" toNode="GimbalTransform"/>
+
+    <!-- Gimbal Ring CylinderSensors to Controller -->
+    <ROUTE fromField="rotation_changed" fromNode="YawSensor" toField="set_yaw_rotation" toNode="JointGimbalController"/>
+    <ROUTE fromField="rotation_changed" fromNode="PitchSensor" toField="set_pitch_rotation" toNode="JointGimbalController"/>
+    <ROUTE fromField="rotation_changed" fromNode="RollSensor" toField="set_roll_rotation" toNode="JointGimbalController"/>
+
+  </Scene>
+</X3D>

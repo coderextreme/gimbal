@@ -1,0 +1,1428 @@
+{ HAnim gimbal controller in CastleScript.
+  CastleScript functions cannot call other user functions and cannot touch other nodes, so:
+   - every effect on the scene is an outputOnly event that the X3D file ROUTEs to the target node;
+   - shared work is done by two functions, refresh and apply, triggered by the outputOnly events
+     doRefresh / doApply, which the X3D file ROUTEs back into this Script;
+   - variables are initializeOnly fields of the Script node (there are no local variables).
+  Gimbal rotation order: X (outer ring), Y, Z (inner ring); joint rotation = Rx * Ry * Rz. }
+
+function refresh(value, timestamp)
+  (
+  when(or(sel = 0, oldSel = 0), col_humanoid_root := if(sel = 0, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 1, oldSel = 1), col_sacroiliac := if(sel = 1, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 2, oldSel = 2), col_l_hip := if(sel = 2, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 3, oldSel = 3), col_l_knee := if(sel = 3, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 4, oldSel = 4), col_l_talocrural := if(sel = 4, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 5, oldSel = 5), col_l_talocalcaneonavicular := if(sel = 5, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 6, oldSel = 6), col_l_cuneonavicular_1 := if(sel = 6, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 7, oldSel = 7), col_l_tarsometatarsal_1 := if(sel = 7, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 8, oldSel = 8), col_l_metatarsophalangeal_1 := if(sel = 8, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 9, oldSel = 9), col_l_cuneonavicular_2 := if(sel = 9, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 10, oldSel = 10), col_l_tarsometatarsal_2 := if(sel = 10, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 11, oldSel = 11), col_l_metatarsophalangeal_2 := if(sel = 11, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 12, oldSel = 12), col_l_tarsal_proximal_interphalangeal_2 := if(sel = 12, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 13, oldSel = 13), col_l_tarsal_distal_interphalangeal_2 := if(sel = 13, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 14, oldSel = 14), col_l_cuneonavicular_3 := if(sel = 14, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 15, oldSel = 15), col_l_tarsometatarsal_3 := if(sel = 15, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 16, oldSel = 16), col_l_metatarsophalangeal_3 := if(sel = 16, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 17, oldSel = 17), col_l_tarsal_proximal_interphalangeal_3 := if(sel = 17, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 18, oldSel = 18), col_l_tarsal_distal_interphalangeal_3 := if(sel = 18, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 19, oldSel = 19), col_l_calcaneocuboid := if(sel = 19, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 20, oldSel = 20), col_l_transversetarsal := if(sel = 20, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 21, oldSel = 21), col_l_tarsometatarsal_4 := if(sel = 21, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 22, oldSel = 22), col_l_metatarsophalangeal_4 := if(sel = 22, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 23, oldSel = 23), col_l_tarsal_proximal_interphalangeal_4 := if(sel = 23, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 24, oldSel = 24), col_l_tarsal_distal_interphalangeal_4 := if(sel = 24, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 25, oldSel = 25), col_l_tarsometatarsal_5 := if(sel = 25, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 26, oldSel = 26), col_l_metatarsophalangeal_5 := if(sel = 26, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 27, oldSel = 27), col_l_tarsal_proximal_interphalangeal_5 := if(sel = 27, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 28, oldSel = 28), col_l_tarsal_distal_interphalangeal_5 := if(sel = 28, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 29, oldSel = 29), col_r_hip := if(sel = 29, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 30, oldSel = 30), col_r_knee := if(sel = 30, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 31, oldSel = 31), col_r_talocrural := if(sel = 31, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 32, oldSel = 32), col_r_talocalcaneonavicular := if(sel = 32, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 33, oldSel = 33), col_r_cuneonavicular_1 := if(sel = 33, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 34, oldSel = 34), col_r_tarsometatarsal_1 := if(sel = 34, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 35, oldSel = 35), col_r_metatarsophalangeal_1 := if(sel = 35, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 36, oldSel = 36), col_r_cuneonavicular_2 := if(sel = 36, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 37, oldSel = 37), col_r_tarsometatarsal_2 := if(sel = 37, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 38, oldSel = 38), col_r_metatarsophalangeal_2 := if(sel = 38, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 39, oldSel = 39), col_r_tarsal_proximal_interphalangeal_2 := if(sel = 39, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 40, oldSel = 40), col_r_tarsal_distal_interphalangeal_2 := if(sel = 40, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 41, oldSel = 41), col_r_cuneonavicular_3 := if(sel = 41, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 42, oldSel = 42), col_r_tarsometatarsal_3 := if(sel = 42, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 43, oldSel = 43), col_r_metatarsophalangeal_3 := if(sel = 43, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 44, oldSel = 44), col_r_tarsal_proximal_interphalangeal_3 := if(sel = 44, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 45, oldSel = 45), col_r_tarsal_distal_interphalangeal_3 := if(sel = 45, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 46, oldSel = 46), col_r_calcaneocuboid := if(sel = 46, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 47, oldSel = 47), col_r_transversetarsal := if(sel = 47, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 48, oldSel = 48), col_r_tarsometatarsal_4 := if(sel = 48, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 49, oldSel = 49), col_r_metatarsophalangeal_4 := if(sel = 49, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 50, oldSel = 50), col_r_tarsal_proximal_interphalangeal_4 := if(sel = 50, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 51, oldSel = 51), col_r_tarsal_distal_interphalangeal_4 := if(sel = 51, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 52, oldSel = 52), col_r_tarsometatarsal_5 := if(sel = 52, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 53, oldSel = 53), col_r_metatarsophalangeal_5 := if(sel = 53, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 54, oldSel = 54), col_r_tarsal_proximal_interphalangeal_5 := if(sel = 54, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 55, oldSel = 55), col_r_tarsal_distal_interphalangeal_5 := if(sel = 55, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 56, oldSel = 56), col_vl5 := if(sel = 56, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 57, oldSel = 57), col_vl4 := if(sel = 57, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 58, oldSel = 58), col_vl3 := if(sel = 58, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 59, oldSel = 59), col_vl2 := if(sel = 59, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 60, oldSel = 60), col_vl1 := if(sel = 60, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 61, oldSel = 61), col_vt12 := if(sel = 61, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 62, oldSel = 62), col_vt11 := if(sel = 62, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 63, oldSel = 63), col_vt10 := if(sel = 63, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 64, oldSel = 64), col_vt9 := if(sel = 64, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 65, oldSel = 65), col_vt8 := if(sel = 65, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 66, oldSel = 66), col_vt7 := if(sel = 66, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 67, oldSel = 67), col_vt6 := if(sel = 67, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 68, oldSel = 68), col_vt5 := if(sel = 68, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 69, oldSel = 69), col_vt4 := if(sel = 69, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 70, oldSel = 70), col_vt3 := if(sel = 70, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 71, oldSel = 71), col_vt2 := if(sel = 71, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 72, oldSel = 72), col_vt1 := if(sel = 72, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 73, oldSel = 73), col_vc7 := if(sel = 73, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 74, oldSel = 74), col_vc6 := if(sel = 74, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 75, oldSel = 75), col_vc5 := if(sel = 75, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 76, oldSel = 76), col_vc4 := if(sel = 76, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 77, oldSel = 77), col_vc3 := if(sel = 77, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 78, oldSel = 78), col_vc2 := if(sel = 78, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 79, oldSel = 79), col_vc1 := if(sel = 79, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 80, oldSel = 80), col_skullbase := if(sel = 80, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 81, oldSel = 81), col_l_eyelid_joint := if(sel = 81, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 82, oldSel = 82), col_r_eyelid_joint := if(sel = 82, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 83, oldSel = 83), col_l_eyeball_joint := if(sel = 83, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 84, oldSel = 84), col_r_eyeball_joint := if(sel = 84, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 85, oldSel = 85), col_l_eyebrow_joint := if(sel = 85, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 86, oldSel = 86), col_r_eyebrow_joint := if(sel = 86, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 87, oldSel = 87), col_temporomandibular := if(sel = 87, vector(1.0, 0.85, 0.1), vector(0.4, 0.8, 0.4)));
+  when(or(sel = 88, oldSel = 88), col_l_sternoclavicular := if(sel = 88, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 89, oldSel = 89), col_l_acromioclavicular := if(sel = 89, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 90, oldSel = 90), col_l_shoulder := if(sel = 90, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 91, oldSel = 91), col_l_elbow := if(sel = 91, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 92, oldSel = 92), col_l_radiocarpal := if(sel = 92, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 93, oldSel = 93), col_l_midcarpal_1 := if(sel = 93, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 94, oldSel = 94), col_l_carpometacarpal_1 := if(sel = 94, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 95, oldSel = 95), col_l_metacarpophalangeal_1 := if(sel = 95, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 96, oldSel = 96), col_l_carpal_interphalangeal_1 := if(sel = 96, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 97, oldSel = 97), col_l_midcarpal_2 := if(sel = 97, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 98, oldSel = 98), col_l_carpometacarpal_2 := if(sel = 98, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 99, oldSel = 99), col_l_metacarpophalangeal_2 := if(sel = 99, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 100, oldSel = 100), col_l_carpal_proximal_interphalangeal_2 := if(sel = 100, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 101, oldSel = 101), col_l_carpal_distal_interphalangeal_2 := if(sel = 101, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 102, oldSel = 102), col_l_midcarpal_3 := if(sel = 102, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 103, oldSel = 103), col_l_carpometacarpal_3 := if(sel = 103, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 104, oldSel = 104), col_l_metacarpophalangeal_3 := if(sel = 104, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 105, oldSel = 105), col_l_carpal_proximal_interphalangeal_3 := if(sel = 105, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 106, oldSel = 106), col_l_carpal_distal_interphalangeal_3 := if(sel = 106, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 107, oldSel = 107), col_l_midcarpal_4_5 := if(sel = 107, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 108, oldSel = 108), col_l_carpometacarpal_4 := if(sel = 108, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 109, oldSel = 109), col_l_metacarpophalangeal_4 := if(sel = 109, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 110, oldSel = 110), col_l_carpal_proximal_interphalangeal_4 := if(sel = 110, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 111, oldSel = 111), col_l_carpal_distal_interphalangeal_4 := if(sel = 111, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 112, oldSel = 112), col_l_carpometacarpal_5 := if(sel = 112, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 113, oldSel = 113), col_l_metacarpophalangeal_5 := if(sel = 113, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 114, oldSel = 114), col_l_carpal_proximal_interphalangeal_5 := if(sel = 114, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 115, oldSel = 115), col_l_carpal_distal_interphalangeal_5 := if(sel = 115, vector(1.0, 0.85, 0.1), vector(0.35, 0.55, 0.95)));
+  when(or(sel = 116, oldSel = 116), col_r_sternoclavicular := if(sel = 116, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 117, oldSel = 117), col_r_acromioclavicular := if(sel = 117, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 118, oldSel = 118), col_r_shoulder := if(sel = 118, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 119, oldSel = 119), col_r_elbow := if(sel = 119, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 120, oldSel = 120), col_r_radiocarpal := if(sel = 120, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 121, oldSel = 121), col_r_midcarpal_1 := if(sel = 121, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 122, oldSel = 122), col_r_carpometacarpal_1 := if(sel = 122, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 123, oldSel = 123), col_r_metacarpophalangeal_1 := if(sel = 123, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 124, oldSel = 124), col_r_carpal_interphalangeal_1 := if(sel = 124, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 125, oldSel = 125), col_r_midcarpal_2 := if(sel = 125, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 126, oldSel = 126), col_r_carpometacarpal_2 := if(sel = 126, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 127, oldSel = 127), col_r_metacarpophalangeal_2 := if(sel = 127, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 128, oldSel = 128), col_r_carpal_proximal_interphalangeal_2 := if(sel = 128, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 129, oldSel = 129), col_r_carpal_distal_interphalangeal_2 := if(sel = 129, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 130, oldSel = 130), col_r_midcarpal_3 := if(sel = 130, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 131, oldSel = 131), col_r_carpometacarpal_3 := if(sel = 131, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 132, oldSel = 132), col_r_metacarpophalangeal_3 := if(sel = 132, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 133, oldSel = 133), col_r_carpal_proximal_interphalangeal_3 := if(sel = 133, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 134, oldSel = 134), col_r_carpal_distal_interphalangeal_3 := if(sel = 134, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 135, oldSel = 135), col_r_midcarpal_4_5 := if(sel = 135, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 136, oldSel = 136), col_r_carpometacarpal_4 := if(sel = 136, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 137, oldSel = 137), col_r_metacarpophalangeal_4 := if(sel = 137, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 138, oldSel = 138), col_r_carpal_proximal_interphalangeal_4 := if(sel = 138, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 139, oldSel = 139), col_r_carpal_distal_interphalangeal_4 := if(sel = 139, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 140, oldSel = 140), col_r_carpometacarpal_5 := if(sel = 140, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 141, oldSel = 141), col_r_metacarpophalangeal_5 := if(sel = 141, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 142, oldSel = 142), col_r_carpal_proximal_interphalangeal_5 := if(sel = 142, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  when(or(sel = 143, oldSel = 143), col_r_carpal_distal_interphalangeal_5 := if(sel = 143, vector(1.0, 0.85, 0.1), vector(0.95, 0.45, 0.35)));
+  t_lo := array_get(limits, 6*sel + 0);
+  t_hi := array_get(limits, 6*sel + 3);
+  array_set(ang, 3*sel + 0, max(t_lo, min(t_hi, array_get(ang, 3*sel + 0))));
+  sMinX := t_lo;
+  sMaxX := t_hi;
+  sOffX := array_get(ang, 3*sel + 0);
+  sEnaX := abs(t_hi - t_lo) > 0.000001;
+  ringTrX := if(abs(t_hi - t_lo) > 0.000001, 0.0, 0.65);
+  ringRotX := vector(1.0, 0.0, 0.0, array_get(ang, 3*sel + 0));
+  t_lo := array_get(limits, 6*sel + 1);
+  t_hi := array_get(limits, 6*sel + 4);
+  array_set(ang, 3*sel + 1, max(t_lo, min(t_hi, array_get(ang, 3*sel + 1))));
+  sMinY := t_lo;
+  sMaxY := t_hi;
+  sOffY := array_get(ang, 3*sel + 1);
+  sEnaY := abs(t_hi - t_lo) > 0.000001;
+  ringTrY := if(abs(t_hi - t_lo) > 0.000001, 0.0, 0.65);
+  ringRotY := vector(0.0, 1.0, 0.0, array_get(ang, 3*sel + 1));
+  t_lo := array_get(limits, 6*sel + 2);
+  t_hi := array_get(limits, 6*sel + 5);
+  array_set(ang, 3*sel + 2, max(t_lo, min(t_hi, array_get(ang, 3*sel + 2))));
+  sMinZ := t_lo;
+  sMaxZ := t_hi;
+  sOffZ := array_get(ang, 3*sel + 2);
+  sEnaZ := abs(t_hi - t_lo) > 0.000001;
+  ringTrZ := if(abs(t_hi - t_lo) > 0.000001, 0.0, 0.65);
+  ringRotZ := vector(0.0, 0.0, 1.0, array_get(ang, 3*sel + 2));
+  doApply := timestamp
+  )
+
+function apply(value, timestamp)
+  (
+  t_sx := sin(array_get(ang, 3*sel) / 2.0);
+  t_cx := cos(array_get(ang, 3*sel) / 2.0);
+  t_sy := sin(array_get(ang, 3*sel + 1) / 2.0);
+  t_cy := cos(array_get(ang, 3*sel + 1) / 2.0);
+  t_sz := sin(array_get(ang, 3*sel + 2) / 2.0);
+  t_cz := cos(array_get(ang, 3*sel + 2) / 2.0);
+  t_qx := t_sx*t_cy*t_cz + t_cx*t_sy*t_sz;
+  t_qy := t_cx*t_sy*t_cz - t_sx*t_cy*t_sz;
+  t_qz := t_cx*t_cy*t_sz + t_sx*t_sy*t_cz;
+  t_qw := t_cx*t_cy*t_cz - t_sx*t_sy*t_sz;
+  t_s := sqrt(t_qx*t_qx + t_qy*t_qy + t_qz*t_qz);
+  t_rot := if(t_s < 0.000001, vector(0.0, 0.0, 1.0, 0.0), vector(t_qx / t_s, t_qy / t_s, t_qz / t_s, 2.0 * arccos(max(-1.0, min(1.0, t_qw)))));
+  when(sel = 0, rot_humanoid_root := t_rot);
+  when(sel = 1, rot_sacroiliac := t_rot);
+  when(sel = 2, rot_l_hip := t_rot);
+  when(sel = 3, rot_l_knee := t_rot);
+  when(sel = 4, rot_l_talocrural := t_rot);
+  when(sel = 5, rot_l_talocalcaneonavicular := t_rot);
+  when(sel = 6, rot_l_cuneonavicular_1 := t_rot);
+  when(sel = 7, rot_l_tarsometatarsal_1 := t_rot);
+  when(sel = 8, rot_l_metatarsophalangeal_1 := t_rot);
+  when(sel = 9, rot_l_cuneonavicular_2 := t_rot);
+  when(sel = 10, rot_l_tarsometatarsal_2 := t_rot);
+  when(sel = 11, rot_l_metatarsophalangeal_2 := t_rot);
+  when(sel = 12, rot_l_tarsal_proximal_interphalangeal_2 := t_rot);
+  when(sel = 13, rot_l_tarsal_distal_interphalangeal_2 := t_rot);
+  when(sel = 14, rot_l_cuneonavicular_3 := t_rot);
+  when(sel = 15, rot_l_tarsometatarsal_3 := t_rot);
+  when(sel = 16, rot_l_metatarsophalangeal_3 := t_rot);
+  when(sel = 17, rot_l_tarsal_proximal_interphalangeal_3 := t_rot);
+  when(sel = 18, rot_l_tarsal_distal_interphalangeal_3 := t_rot);
+  when(sel = 19, rot_l_calcaneocuboid := t_rot);
+  when(sel = 20, rot_l_transversetarsal := t_rot);
+  when(sel = 21, rot_l_tarsometatarsal_4 := t_rot);
+  when(sel = 22, rot_l_metatarsophalangeal_4 := t_rot);
+  when(sel = 23, rot_l_tarsal_proximal_interphalangeal_4 := t_rot);
+  when(sel = 24, rot_l_tarsal_distal_interphalangeal_4 := t_rot);
+  when(sel = 25, rot_l_tarsometatarsal_5 := t_rot);
+  when(sel = 26, rot_l_metatarsophalangeal_5 := t_rot);
+  when(sel = 27, rot_l_tarsal_proximal_interphalangeal_5 := t_rot);
+  when(sel = 28, rot_l_tarsal_distal_interphalangeal_5 := t_rot);
+  when(sel = 29, rot_r_hip := t_rot);
+  when(sel = 30, rot_r_knee := t_rot);
+  when(sel = 31, rot_r_talocrural := t_rot);
+  when(sel = 32, rot_r_talocalcaneonavicular := t_rot);
+  when(sel = 33, rot_r_cuneonavicular_1 := t_rot);
+  when(sel = 34, rot_r_tarsometatarsal_1 := t_rot);
+  when(sel = 35, rot_r_metatarsophalangeal_1 := t_rot);
+  when(sel = 36, rot_r_cuneonavicular_2 := t_rot);
+  when(sel = 37, rot_r_tarsometatarsal_2 := t_rot);
+  when(sel = 38, rot_r_metatarsophalangeal_2 := t_rot);
+  when(sel = 39, rot_r_tarsal_proximal_interphalangeal_2 := t_rot);
+  when(sel = 40, rot_r_tarsal_distal_interphalangeal_2 := t_rot);
+  when(sel = 41, rot_r_cuneonavicular_3 := t_rot);
+  when(sel = 42, rot_r_tarsometatarsal_3 := t_rot);
+  when(sel = 43, rot_r_metatarsophalangeal_3 := t_rot);
+  when(sel = 44, rot_r_tarsal_proximal_interphalangeal_3 := t_rot);
+  when(sel = 45, rot_r_tarsal_distal_interphalangeal_3 := t_rot);
+  when(sel = 46, rot_r_calcaneocuboid := t_rot);
+  when(sel = 47, rot_r_transversetarsal := t_rot);
+  when(sel = 48, rot_r_tarsometatarsal_4 := t_rot);
+  when(sel = 49, rot_r_metatarsophalangeal_4 := t_rot);
+  when(sel = 50, rot_r_tarsal_proximal_interphalangeal_4 := t_rot);
+  when(sel = 51, rot_r_tarsal_distal_interphalangeal_4 := t_rot);
+  when(sel = 52, rot_r_tarsometatarsal_5 := t_rot);
+  when(sel = 53, rot_r_metatarsophalangeal_5 := t_rot);
+  when(sel = 54, rot_r_tarsal_proximal_interphalangeal_5 := t_rot);
+  when(sel = 55, rot_r_tarsal_distal_interphalangeal_5 := t_rot);
+  when(sel = 56, rot_vl5 := t_rot);
+  when(sel = 57, rot_vl4 := t_rot);
+  when(sel = 58, rot_vl3 := t_rot);
+  when(sel = 59, rot_vl2 := t_rot);
+  when(sel = 60, rot_vl1 := t_rot);
+  when(sel = 61, rot_vt12 := t_rot);
+  when(sel = 62, rot_vt11 := t_rot);
+  when(sel = 63, rot_vt10 := t_rot);
+  when(sel = 64, rot_vt9 := t_rot);
+  when(sel = 65, rot_vt8 := t_rot);
+  when(sel = 66, rot_vt7 := t_rot);
+  when(sel = 67, rot_vt6 := t_rot);
+  when(sel = 68, rot_vt5 := t_rot);
+  when(sel = 69, rot_vt4 := t_rot);
+  when(sel = 70, rot_vt3 := t_rot);
+  when(sel = 71, rot_vt2 := t_rot);
+  when(sel = 72, rot_vt1 := t_rot);
+  when(sel = 73, rot_vc7 := t_rot);
+  when(sel = 74, rot_vc6 := t_rot);
+  when(sel = 75, rot_vc5 := t_rot);
+  when(sel = 76, rot_vc4 := t_rot);
+  when(sel = 77, rot_vc3 := t_rot);
+  when(sel = 78, rot_vc2 := t_rot);
+  when(sel = 79, rot_vc1 := t_rot);
+  when(sel = 80, rot_skullbase := t_rot);
+  when(sel = 81, rot_l_eyelid_joint := t_rot);
+  when(sel = 82, rot_r_eyelid_joint := t_rot);
+  when(sel = 83, rot_l_eyeball_joint := t_rot);
+  when(sel = 84, rot_r_eyeball_joint := t_rot);
+  when(sel = 85, rot_l_eyebrow_joint := t_rot);
+  when(sel = 86, rot_r_eyebrow_joint := t_rot);
+  when(sel = 87, rot_temporomandibular := t_rot);
+  when(sel = 88, rot_l_sternoclavicular := t_rot);
+  when(sel = 89, rot_l_acromioclavicular := t_rot);
+  when(sel = 90, rot_l_shoulder := t_rot);
+  when(sel = 91, rot_l_elbow := t_rot);
+  when(sel = 92, rot_l_radiocarpal := t_rot);
+  when(sel = 93, rot_l_midcarpal_1 := t_rot);
+  when(sel = 94, rot_l_carpometacarpal_1 := t_rot);
+  when(sel = 95, rot_l_metacarpophalangeal_1 := t_rot);
+  when(sel = 96, rot_l_carpal_interphalangeal_1 := t_rot);
+  when(sel = 97, rot_l_midcarpal_2 := t_rot);
+  when(sel = 98, rot_l_carpometacarpal_2 := t_rot);
+  when(sel = 99, rot_l_metacarpophalangeal_2 := t_rot);
+  when(sel = 100, rot_l_carpal_proximal_interphalangeal_2 := t_rot);
+  when(sel = 101, rot_l_carpal_distal_interphalangeal_2 := t_rot);
+  when(sel = 102, rot_l_midcarpal_3 := t_rot);
+  when(sel = 103, rot_l_carpometacarpal_3 := t_rot);
+  when(sel = 104, rot_l_metacarpophalangeal_3 := t_rot);
+  when(sel = 105, rot_l_carpal_proximal_interphalangeal_3 := t_rot);
+  when(sel = 106, rot_l_carpal_distal_interphalangeal_3 := t_rot);
+  when(sel = 107, rot_l_midcarpal_4_5 := t_rot);
+  when(sel = 108, rot_l_carpometacarpal_4 := t_rot);
+  when(sel = 109, rot_l_metacarpophalangeal_4 := t_rot);
+  when(sel = 110, rot_l_carpal_proximal_interphalangeal_4 := t_rot);
+  when(sel = 111, rot_l_carpal_distal_interphalangeal_4 := t_rot);
+  when(sel = 112, rot_l_carpometacarpal_5 := t_rot);
+  when(sel = 113, rot_l_metacarpophalangeal_5 := t_rot);
+  when(sel = 114, rot_l_carpal_proximal_interphalangeal_5 := t_rot);
+  when(sel = 115, rot_l_carpal_distal_interphalangeal_5 := t_rot);
+  when(sel = 116, rot_r_sternoclavicular := t_rot);
+  when(sel = 117, rot_r_acromioclavicular := t_rot);
+  when(sel = 118, rot_r_shoulder := t_rot);
+  when(sel = 119, rot_r_elbow := t_rot);
+  when(sel = 120, rot_r_radiocarpal := t_rot);
+  when(sel = 121, rot_r_midcarpal_1 := t_rot);
+  when(sel = 122, rot_r_carpometacarpal_1 := t_rot);
+  when(sel = 123, rot_r_metacarpophalangeal_1 := t_rot);
+  when(sel = 124, rot_r_carpal_interphalangeal_1 := t_rot);
+  when(sel = 125, rot_r_midcarpal_2 := t_rot);
+  when(sel = 126, rot_r_carpometacarpal_2 := t_rot);
+  when(sel = 127, rot_r_metacarpophalangeal_2 := t_rot);
+  when(sel = 128, rot_r_carpal_proximal_interphalangeal_2 := t_rot);
+  when(sel = 129, rot_r_carpal_distal_interphalangeal_2 := t_rot);
+  when(sel = 130, rot_r_midcarpal_3 := t_rot);
+  when(sel = 131, rot_r_carpometacarpal_3 := t_rot);
+  when(sel = 132, rot_r_metacarpophalangeal_3 := t_rot);
+  when(sel = 133, rot_r_carpal_proximal_interphalangeal_3 := t_rot);
+  when(sel = 134, rot_r_carpal_distal_interphalangeal_3 := t_rot);
+  when(sel = 135, rot_r_midcarpal_4_5 := t_rot);
+  when(sel = 136, rot_r_carpometacarpal_4 := t_rot);
+  when(sel = 137, rot_r_metacarpophalangeal_4 := t_rot);
+  when(sel = 138, rot_r_carpal_proximal_interphalangeal_4 := t_rot);
+  when(sel = 139, rot_r_carpal_distal_interphalangeal_4 := t_rot);
+  when(sel = 140, rot_r_carpometacarpal_5 := t_rot);
+  when(sel = 141, rot_r_metacarpophalangeal_5 := t_rot);
+  when(sel = 142, rot_r_carpal_proximal_interphalangeal_5 := t_rot);
+  when(sel = 143, rot_r_carpal_distal_interphalangeal_5 := t_rot);
+  labelText := array(
+    array_get(sideNames, array_get(sideOf, sel)) + ': ' + array_get(names, sel) + '  (' + string(sel + 1) + '/144)',
+    'X ' + string(round(array_get(ang, 3*sel + 0) * 180.0 / pi)) + '   ' + 'Y ' + string(round(array_get(ang, 3*sel + 1) * 180.0 / pi)) + '   ' + 'Z ' + string(round(array_get(ang, 3*sel + 2) * 180.0 / pi)),
+    'limits ' + 'X[' + string(round(array_get(limits, 6*sel + 0) * 180.0 / pi)) + ',' + string(round(array_get(limits, 6*sel + 3) * 180.0 / pi)) + ']' + ' ' + 'Y[' + string(round(array_get(limits, 6*sel + 1) * 180.0 / pi)) + ',' + string(round(array_get(limits, 6*sel + 4) * 180.0 / pi)) + ']' + ' ' + 'Z[' + string(round(array_get(limits, 6*sel + 2) * 180.0 / pi)) + ',' + string(round(array_get(limits, 6*sel + 5) * 180.0 / pi)) + ']'
+  )
+  )
+
+function rotX(value, timestamp)
+  when(sel >= 0,
+    (
+    t_sg := if(vector_get(value, 0) + vector_get(value, 1) + vector_get(value, 2) < 0.0, -1.0, 1.0);
+    t_a := t_sg * vector_get(value, 3);
+    t_lo := array_get(limits, 6*sel + 0);
+    t_hi := array_get(limits, 6*sel + 3);
+    t_a := max(t_lo, min(t_hi, t_a));
+    array_set(ang, 3*sel + 0, t_a);
+    ringRotX := vector(1.0, 0.0, 0.0, t_a);
+    doApply := timestamp
+    ))
+
+function rotY(value, timestamp)
+  when(sel >= 0,
+    (
+    t_sg := if(vector_get(value, 0) + vector_get(value, 1) + vector_get(value, 2) < 0.0, -1.0, 1.0);
+    t_a := t_sg * vector_get(value, 3);
+    t_lo := array_get(limits, 6*sel + 1);
+    t_hi := array_get(limits, 6*sel + 4);
+    t_a := max(t_lo, min(t_hi, t_a));
+    array_set(ang, 3*sel + 1, t_a);
+    ringRotY := vector(0.0, 1.0, 0.0, t_a);
+    doApply := timestamp
+    ))
+
+function rotZ(value, timestamp)
+  when(sel >= 0,
+    (
+    t_sg := if(vector_get(value, 0) + vector_get(value, 1) + vector_get(value, 2) < 0.0, -1.0, 1.0);
+    t_a := t_sg * vector_get(value, 3);
+    t_lo := array_get(limits, 6*sel + 2);
+    t_hi := array_get(limits, 6*sel + 5);
+    t_a := max(t_lo, min(t_hi, t_a));
+    array_set(ang, 3*sel + 2, t_a);
+    ringRotZ := vector(0.0, 0.0, 1.0, t_a);
+    doApply := timestamp
+    ))
+
+function next(value, timestamp)
+  (
+  oldSel := sel;
+  sel := if(sel >= 143, 0, sel + 1);
+  doRefresh := timestamp
+  )
+
+function prev(value, timestamp)
+  (
+  oldSel := sel;
+  sel := if(sel <= 0, 143, sel - 1);
+  doRefresh := timestamp
+  )
+
+function up(value, timestamp)
+  (
+  oldSel := sel;
+  sel := array_get(parentOf, sel);
+  doRefresh := timestamp
+  )
+
+function reset(value, timestamp)
+  (
+  array_set(ang, 3*sel, 0.0);
+  array_set(ang, 3*sel + 1, 0.0);
+  array_set(ang, 3*sel + 2, 0.0);
+  oldSel := sel;
+  doRefresh := timestamp
+  )
+
+function pick_humanoid_root(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 0;
+  doRefresh := timestamp
+  )
+
+function pick_sacroiliac(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 1;
+  doRefresh := timestamp
+  )
+
+function pick_l_hip(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 2;
+  doRefresh := timestamp
+  )
+
+function pick_l_knee(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 3;
+  doRefresh := timestamp
+  )
+
+function pick_l_talocrural(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 4;
+  doRefresh := timestamp
+  )
+
+function pick_l_talocalcaneonavicular(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 5;
+  doRefresh := timestamp
+  )
+
+function pick_l_cuneonavicular_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 6;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsometatarsal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 7;
+  doRefresh := timestamp
+  )
+
+function pick_l_metatarsophalangeal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 8;
+  doRefresh := timestamp
+  )
+
+function pick_l_cuneonavicular_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 9;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsometatarsal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 10;
+  doRefresh := timestamp
+  )
+
+function pick_l_metatarsophalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 11;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsal_proximal_interphalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 12;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsal_distal_interphalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 13;
+  doRefresh := timestamp
+  )
+
+function pick_l_cuneonavicular_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 14;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsometatarsal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 15;
+  doRefresh := timestamp
+  )
+
+function pick_l_metatarsophalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 16;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsal_proximal_interphalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 17;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsal_distal_interphalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 18;
+  doRefresh := timestamp
+  )
+
+function pick_l_calcaneocuboid(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 19;
+  doRefresh := timestamp
+  )
+
+function pick_l_transversetarsal(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 20;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsometatarsal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 21;
+  doRefresh := timestamp
+  )
+
+function pick_l_metatarsophalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 22;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsal_proximal_interphalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 23;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsal_distal_interphalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 24;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsometatarsal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 25;
+  doRefresh := timestamp
+  )
+
+function pick_l_metatarsophalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 26;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsal_proximal_interphalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 27;
+  doRefresh := timestamp
+  )
+
+function pick_l_tarsal_distal_interphalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 28;
+  doRefresh := timestamp
+  )
+
+function pick_r_hip(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 29;
+  doRefresh := timestamp
+  )
+
+function pick_r_knee(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 30;
+  doRefresh := timestamp
+  )
+
+function pick_r_talocrural(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 31;
+  doRefresh := timestamp
+  )
+
+function pick_r_talocalcaneonavicular(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 32;
+  doRefresh := timestamp
+  )
+
+function pick_r_cuneonavicular_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 33;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsometatarsal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 34;
+  doRefresh := timestamp
+  )
+
+function pick_r_metatarsophalangeal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 35;
+  doRefresh := timestamp
+  )
+
+function pick_r_cuneonavicular_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 36;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsometatarsal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 37;
+  doRefresh := timestamp
+  )
+
+function pick_r_metatarsophalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 38;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsal_proximal_interphalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 39;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsal_distal_interphalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 40;
+  doRefresh := timestamp
+  )
+
+function pick_r_cuneonavicular_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 41;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsometatarsal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 42;
+  doRefresh := timestamp
+  )
+
+function pick_r_metatarsophalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 43;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsal_proximal_interphalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 44;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsal_distal_interphalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 45;
+  doRefresh := timestamp
+  )
+
+function pick_r_calcaneocuboid(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 46;
+  doRefresh := timestamp
+  )
+
+function pick_r_transversetarsal(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 47;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsometatarsal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 48;
+  doRefresh := timestamp
+  )
+
+function pick_r_metatarsophalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 49;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsal_proximal_interphalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 50;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsal_distal_interphalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 51;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsometatarsal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 52;
+  doRefresh := timestamp
+  )
+
+function pick_r_metatarsophalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 53;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsal_proximal_interphalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 54;
+  doRefresh := timestamp
+  )
+
+function pick_r_tarsal_distal_interphalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 55;
+  doRefresh := timestamp
+  )
+
+function pick_vl5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 56;
+  doRefresh := timestamp
+  )
+
+function pick_vl4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 57;
+  doRefresh := timestamp
+  )
+
+function pick_vl3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 58;
+  doRefresh := timestamp
+  )
+
+function pick_vl2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 59;
+  doRefresh := timestamp
+  )
+
+function pick_vl1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 60;
+  doRefresh := timestamp
+  )
+
+function pick_vt12(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 61;
+  doRefresh := timestamp
+  )
+
+function pick_vt11(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 62;
+  doRefresh := timestamp
+  )
+
+function pick_vt10(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 63;
+  doRefresh := timestamp
+  )
+
+function pick_vt9(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 64;
+  doRefresh := timestamp
+  )
+
+function pick_vt8(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 65;
+  doRefresh := timestamp
+  )
+
+function pick_vt7(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 66;
+  doRefresh := timestamp
+  )
+
+function pick_vt6(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 67;
+  doRefresh := timestamp
+  )
+
+function pick_vt5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 68;
+  doRefresh := timestamp
+  )
+
+function pick_vt4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 69;
+  doRefresh := timestamp
+  )
+
+function pick_vt3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 70;
+  doRefresh := timestamp
+  )
+
+function pick_vt2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 71;
+  doRefresh := timestamp
+  )
+
+function pick_vt1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 72;
+  doRefresh := timestamp
+  )
+
+function pick_vc7(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 73;
+  doRefresh := timestamp
+  )
+
+function pick_vc6(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 74;
+  doRefresh := timestamp
+  )
+
+function pick_vc5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 75;
+  doRefresh := timestamp
+  )
+
+function pick_vc4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 76;
+  doRefresh := timestamp
+  )
+
+function pick_vc3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 77;
+  doRefresh := timestamp
+  )
+
+function pick_vc2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 78;
+  doRefresh := timestamp
+  )
+
+function pick_vc1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 79;
+  doRefresh := timestamp
+  )
+
+function pick_skullbase(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 80;
+  doRefresh := timestamp
+  )
+
+function pick_l_eyelid_joint(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 81;
+  doRefresh := timestamp
+  )
+
+function pick_r_eyelid_joint(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 82;
+  doRefresh := timestamp
+  )
+
+function pick_l_eyeball_joint(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 83;
+  doRefresh := timestamp
+  )
+
+function pick_r_eyeball_joint(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 84;
+  doRefresh := timestamp
+  )
+
+function pick_l_eyebrow_joint(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 85;
+  doRefresh := timestamp
+  )
+
+function pick_r_eyebrow_joint(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 86;
+  doRefresh := timestamp
+  )
+
+function pick_temporomandibular(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 87;
+  doRefresh := timestamp
+  )
+
+function pick_l_sternoclavicular(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 88;
+  doRefresh := timestamp
+  )
+
+function pick_l_acromioclavicular(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 89;
+  doRefresh := timestamp
+  )
+
+function pick_l_shoulder(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 90;
+  doRefresh := timestamp
+  )
+
+function pick_l_elbow(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 91;
+  doRefresh := timestamp
+  )
+
+function pick_l_radiocarpal(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 92;
+  doRefresh := timestamp
+  )
+
+function pick_l_midcarpal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 93;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpometacarpal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 94;
+  doRefresh := timestamp
+  )
+
+function pick_l_metacarpophalangeal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 95;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_interphalangeal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 96;
+  doRefresh := timestamp
+  )
+
+function pick_l_midcarpal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 97;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpometacarpal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 98;
+  doRefresh := timestamp
+  )
+
+function pick_l_metacarpophalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 99;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_proximal_interphalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 100;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_distal_interphalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 101;
+  doRefresh := timestamp
+  )
+
+function pick_l_midcarpal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 102;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpometacarpal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 103;
+  doRefresh := timestamp
+  )
+
+function pick_l_metacarpophalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 104;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_proximal_interphalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 105;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_distal_interphalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 106;
+  doRefresh := timestamp
+  )
+
+function pick_l_midcarpal_4_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 107;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpometacarpal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 108;
+  doRefresh := timestamp
+  )
+
+function pick_l_metacarpophalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 109;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_proximal_interphalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 110;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_distal_interphalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 111;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpometacarpal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 112;
+  doRefresh := timestamp
+  )
+
+function pick_l_metacarpophalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 113;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_proximal_interphalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 114;
+  doRefresh := timestamp
+  )
+
+function pick_l_carpal_distal_interphalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 115;
+  doRefresh := timestamp
+  )
+
+function pick_r_sternoclavicular(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 116;
+  doRefresh := timestamp
+  )
+
+function pick_r_acromioclavicular(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 117;
+  doRefresh := timestamp
+  )
+
+function pick_r_shoulder(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 118;
+  doRefresh := timestamp
+  )
+
+function pick_r_elbow(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 119;
+  doRefresh := timestamp
+  )
+
+function pick_r_radiocarpal(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 120;
+  doRefresh := timestamp
+  )
+
+function pick_r_midcarpal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 121;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpometacarpal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 122;
+  doRefresh := timestamp
+  )
+
+function pick_r_metacarpophalangeal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 123;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_interphalangeal_1(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 124;
+  doRefresh := timestamp
+  )
+
+function pick_r_midcarpal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 125;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpometacarpal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 126;
+  doRefresh := timestamp
+  )
+
+function pick_r_metacarpophalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 127;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_proximal_interphalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 128;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_distal_interphalangeal_2(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 129;
+  doRefresh := timestamp
+  )
+
+function pick_r_midcarpal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 130;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpometacarpal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 131;
+  doRefresh := timestamp
+  )
+
+function pick_r_metacarpophalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 132;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_proximal_interphalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 133;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_distal_interphalangeal_3(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 134;
+  doRefresh := timestamp
+  )
+
+function pick_r_midcarpal_4_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 135;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpometacarpal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 136;
+  doRefresh := timestamp
+  )
+
+function pick_r_metacarpophalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 137;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_proximal_interphalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 138;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_distal_interphalangeal_4(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 139;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpometacarpal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 140;
+  doRefresh := timestamp
+  )
+
+function pick_r_metacarpophalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 141;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_proximal_interphalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 142;
+  doRefresh := timestamp
+  )
+
+function pick_r_carpal_distal_interphalangeal_5(value, timestamp)
+  (
+  oldSel := sel;
+  sel := 143;
+  doRefresh := timestamp
+  )
+
+function initialize(timestamp)
+  doRefresh := timestamp
